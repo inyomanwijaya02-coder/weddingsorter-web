@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Photo Sorter — Sortir foto wedding otomatis</title>
+<meta name="description" content="Aplikasi Windows & Mac yang menyortir ribuan foto wedding otomatis: buang mata merem & blur, pilih 1 terbaik dari foto mirip, susun per alur cerita. Offline, foto tidak diunggah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf7f2; --surface:#ffffff; --ink:#1d1a16; --ink-2:#5b544b; --ink-3:#8a8277;
+  --line:#e8e1d6; --soft:#f2ece2;
+  --accent:#a8553a; --accent-ink:#ffffff; --accent-soft:#f6e6df;
+  --ok:#2f7a4f; --ok-soft:#e3f1e8; --bad:#b23a3a; --bad-soft:#f8e4e1; --dup:#7a6a2f; --dup-soft:#f3edd6;
+  --radius:16px; --shadow:0 1px 2px rgba(29,26,22,.06),0 8px 24px rgba(29,26,22,.06);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;margin:0}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.2vw,58px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+.muted{color:var(--ink-2)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 24px;font:600 16px/1 inherit;font-family:inherit;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s,box-shadow .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 16px rgba(168,85,58,.25)}
+.btn-primary:hover{background:#934630}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--ink-3)}
+.btn-block{width:100%}
+:focus-visible{outline:3px solid #e0a58f;outline-offset:2px}
+
+/* pita mode contoh */
+.demo-bar{background:#fff3c4;color:#5c4a00;font-size:14px;text-align:center;padding:8px 16px}
+.demo-bar code{background:#ffe999;padding:1px 6px;border-radius:6px}
+
+/* nav */
+header.nav{position:sticky;top:0;z-index:20;background:rgba(250,247,242,.88);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.nav.scrolled{border-color:var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:17px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+.nav-links{display:flex;gap:28px;font-size:15px;font-weight:500}
+.nav-links a{text-decoration:none;color:var(--ink-2)}
+.nav-links a:hover{color:var(--ink)}
+.nav .btn{padding:10px 18px;font-size:15px}
+@media (max-width:760px){.nav-links{display:none}}
+
+/* hero */
+.hero{padding:56px 0 72px}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.hero p.lead{font-size:19px;color:var(--ink-2);margin:20px 0 28px;max-width:34em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.promo-pill{display:inline-flex;gap:6px;align-items:center;background:var(--accent-soft);color:var(--ink);text-decoration:none;font-size:14px;padding:7px 14px;border-radius:999px;margin-bottom:18px;border:1px solid #efcfc2}
+.promo-pill s{color:var(--ink-3)}
+.promo-pill[hidden]{display:none}
+.trust{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px;font-size:14px;color:var(--ink-2)}
+.trust span{display:flex;align-items:center;gap:6px}
+.trust svg{flex:none}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px}.hero{padding-top:32px}}
+
+/* mock aplikasi */
+.mock{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.mock-top{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
+.mock-top i{width:11px;height:11px;border-radius:50%;background:#d9cfc1;display:block}
+.mock-top b{margin-left:10px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.mock-body{padding:20px}
+.mock-src{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:12px;font-size:14px}
+.mock-src strong{font-size:15px}
+.mock-arrow{text-align:center;color:var(--ink-3);font-size:13px;margin:10px 0;display:flex;align-items:center;gap:8px;justify-content:center}
+.mock-arrow:before,.mock-arrow:after{content:"";flex:1;height:1px;background:var(--line)}
+.folders{display:grid;gap:8px}
+.fold{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;background:var(--soft)}
+.fold .bar{grid-column:2/4;height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:-2px}
+.fold .bar span{display:block;height:100%;border-radius:5px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.fold.good .bar span{background:var(--ok)}
+.fold.dup{background:var(--dup-soft)} .fold.dup .bar span{background:var(--dup)}
+.fold.bad{background:var(--bad-soft)} .fold.bad .bar span{background:var(--bad)}
+.fold em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.mock-foot{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-top:14px}
+.mock-foot b{color:var(--ok)}
+
+/* seksi umum */
+section{padding:88px 0}
+.sec-head{max-width:640px;margin-bottom:44px}
+.sec-head h2{margin:10px 0 14px}
+.sec-head p{color:var(--ink-2);font-size:18px}
+.center{text-align:center;margin-left:auto;margin-right:auto}
+
+/* masalah → solusi */
+.band{background:var(--ink);color:#f4efe7}
+.band .muted{color:#bdb4a7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.stat{padding:28px;border-radius:var(--radius);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.stat b{display:block;font-family:Fraunces,serif;font-size:44px;font-weight:600;line-height:1;margin-bottom:10px;color:#fff}
+@media (max-width:760px){.stats{grid-template-columns:1fr}}
+
+/* langkah */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.step .num{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;margin-bottom:18px}
+.step h3{margin-bottom:8px}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+
+/* fitur */
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.feat{display:flex;gap:18px;padding:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.feat .ic{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--soft)}
+.feat h3{margin-bottom:6px}
+.feat p{color:var(--ink-2);font-size:15px}
+.tree{margin-top:12px;font:13px/1.7 ui-monospace,Consolas,monospace;color:var(--ink-2);background:var(--soft);padding:10px 14px;border-radius:10px}
+@media (max-width:860px){.feats{grid-template-columns:1fr}}
+
+/* harga */
+#harga{background:linear-gradient(var(--bg),var(--soft))}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:30px 26px}
+.plan.hot{border-color:var(--accent);box-shadow:0 14px 40px rgba(168,85,58,.14)}
+.plan .tag{position:absolute;top:-13px;left:26px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;letter-spacing:.02em}
+.plan .tag.alt{background:var(--ok)}
+.plan h3{font-size:20px}
+.plan .ket{color:var(--ink-2);font-size:14px;margin-top:4px;min-height:22px}
+.price{margin:22px 0 20px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.price b{font-size:clamp(28px,2.6vw,34px);font-weight:800;letter-spacing:-.02em}
+.price span{color:var(--ink-2);font-size:15px}
+.plan ul{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px;font-size:15px;flex:1}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li svg{flex:none;margin-top:3px}
+.plans.single{grid-template-columns:minmax(0,440px);justify-content:center}
+.price.promo{margin-bottom:4px}
+.price.promo s{color:var(--ink-3);font-size:18px;font-weight:600;width:100%}
+.after{color:var(--ink-2);font-size:14px;margin-bottom:20px}
+.pay-note{margin-top:28px;text-align:center;color:var(--ink-2);font-size:14px}
+.pay-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chip{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+@media (max-width:900px){.plans{grid-template-columns:1fr;max-width:460px;margin:0 auto}}
+
+/* cara bayar */
+.howpay{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.hp{padding:22px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+.hp small{display:block;font-weight:700;color:var(--accent);margin-bottom:8px}
+.hp p{font-size:15px;color:var(--ink-2)}
+.hp h3{font-size:16px;margin-bottom:6px}
+@media (max-width:900px){.howpay{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.howpay{grid-template-columns:1fr}}
+
+.dl-card{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
+.dl-card[hidden],.dl-opt[hidden]{display:none}
+.dl-head p{font-size:15px;margin-top:4px}
+.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.dl-opt{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border:1.5px solid var(--line);border-radius:14px;text-decoration:none;transition:border-color .15s,background .15s}
+.dl-opt:hover{border-color:var(--accent);background:#fffaf7}
+.dl-opt b{font-size:16px}
+.dl-opt b:before{content:"⬇ ";color:var(--accent)}
+.dl-opt span{font-size:13px;color:var(--ink-2)}
+.dl-help{margin-top:16px;border:0;background:var(--soft);padding:0 18px}
+.dl-help summary{font-size:15px;padding:14px 0}
+.dl-help p{padding:0 0 12px;font-size:14px}
+@media (max-width:760px){.dl-grid{grid-template-columns:1fr}}
+/* faq */
+.faq{max-width:760px;margin:0 auto;display:grid;gap:10px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 22px}
+summary{cursor:pointer;list-style:none;font-weight:600;padding:18px 0;display:flex;justify-content:space-between;gap:16px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:22px;font-weight:400;color:var(--ink-3);transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 0 20px;color:var(--ink-2)}
+
+/* cta akhir & footer */
+.final{background:var(--accent);color:#fff;border-radius:28px;padding:56px 40px;text-align:center}
+.final h2{color:#fff}
+.final p{opacity:.9;margin:14px auto 28px;max-width:32em}
+.final .btn{background:#fff;color:var(--accent)}
+footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* ===== checkout modal ===== */
+.ovl{position:fixed;inset:0;background:rgba(29,26,22,.5);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.ovl.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:520px;max-height:calc(100vh - 40px);overflow:auto;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:pop .22s ease-out}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.sh-head{position:sticky;top:0;background:var(--surface);padding:20px 24px 14px;border-bottom:1px solid var(--line);z-index:2}
+.sh-row{display:flex;justify-content:space-between;align-items:center}
+.sh-head h3{font-size:18px}
+.x{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:20px;line-height:1;color:var(--ink-2)}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.prog div{font-size:12px;font-weight:600;color:var(--ink-3)}
+.prog div:before{content:"";display:block;height:4px;border-radius:4px;background:var(--line);margin-bottom:6px}
+.prog div.on{color:var(--ink)}
+.prog div.on:before{background:var(--accent)}
+.sh-body{padding:22px 24px 26px}
+.pane{display:none}.pane.on{display:block}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;font:inherit;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--accent)}
+.field .err{display:none;color:var(--bad);font-size:13px;margin-top:5px}
+.field.invalid input{border-color:var(--bad)}
+.field.invalid .err{display:block}
+.field small{color:var(--ink-3);font-size:13px}
+.seg{display:grid;gap:8px}
+.seg.cols-3{grid-template-columns:repeat(3,1fr)}
+.seg.cols-2{grid-template-columns:1fr 1fr}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:block;padding:12px 10px;border:1.5px solid var(--line);border-radius:12px;text-align:center;cursor:pointer;font-size:14px;font-weight:600;line-height:1.3}
+.opt span small{display:block;font-weight:500;color:var(--ink-2);font-size:12px;margin-top:2px}
+.opt input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
+.opt input:focus-visible+span{outline:3px solid #e0a58f;outline-offset:2px}
+@media (max-width:420px){.seg.cols-3{grid-template-columns:1fr}}
+.sum{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--soft);border-radius:12px;font-size:15px;margin:6px 0 18px}
+.total-box{text-align:center;padding:20px;border-radius:16px;background:var(--accent-soft);margin-bottom:18px}
+.total-box small{display:block;color:var(--ink-2);font-size:13px}
+.total-box .amt{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.total-box .amt u{text-decoration:none;color:var(--accent)}
+.total-box .hint{font-size:13px;color:var(--ink-2)}
+.copy{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+.copy.done{border-color:var(--ok);color:var(--ok)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px}
+.tabs button{border:0;background:transparent;padding:10px;border-radius:9px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;color:var(--ink-2)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.acc{display:grid;gap:10px}
+.acct{display:flex;align-items:center;gap:14px;padding:14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+.acct input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.acct.sel{border-color:var(--accent);background:#fffaf7}
+.logo{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:12px;letter-spacing:-.01em;color:#fff;background:var(--ink)}
+.acct-info{flex:1;min-width:0}
+.acct-info b{display:block;font-size:15px}
+.acct-info .no{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.acct-info small{color:var(--ink-2);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qris{text-align:center;margin-top:12px}
+.qris img{max-width:240px;border-radius:12px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--ink-2);background:var(--soft);border-radius:12px;padding:12px 14px;margin:16px 0}
+.btn-row{display:flex;gap:10px;margin-top:8px}
+.btn-row .btn{flex:1}
+.wa{background:#1f8f4e;color:#fff;box-shadow:0 6px 16px rgba(31,143,78,.25)}
+.wa:hover{background:#18773f}
+.done-ic{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);display:grid;place-items:center;margin:4px auto 16px}
+.check-list{list-style:none;padding:0;margin:18px 0;display:grid;gap:12px}
+.check-list li{display:flex;gap:12px;font-size:15px}
+.check-list li b.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px}
+.order-id{font:700 14px/1 ui-monospace,Consolas,monospace;background:var(--soft);padding:4px 8px;border-radius:6px}
+@media (max-width:560px){
+  .ovl{padding:0;align-items:flex-end}
+  .sheet{max-height:94vh;border-radius:22px 22px 0 0;animation:up .25s ease-out}
+  @keyframes up{from{transform:translateY(40px)}to{transform:none}}
+  .sh-body{padding:20px 18px 28px}.sh-head{padding:18px 18px 12px}
+}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.wa-float{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:8px;background:#1f8f4e;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(31,143,78,.35)}
+.wa-float:hover{background:#18773f}
+@media (max-width:560px){.wa-float span{display:none}.wa-float{padding:14px}}
+.resume{position:fixed;right:20px;bottom:84px;z-index:30;display:none;background:var(--ink);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);font-size:14px;max-width:320px;gap:12px;align-items:center}
+.resume.show{display:flex}
+.resume button{border:0;border-radius:999px;background:#fff;color:var(--ink);padding:8px 14px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.resume .rx{background:transparent;color:#bdb4a7;padding:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="demo-bar" id="demoBar" hidden>Mode contoh — nomor rekening &amp; e-wallet masih contoh. Isi data asli di <code>config.js</code> lalu ubah <code>siap: true</code>.</div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a href="#" class="brand" aria-label="Beranda">
+      <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#faf7f2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="11" rx="2"/><path d="M8 20h11a2 2 0 0 0 2-2V9"/><path d="m7 12 2.5-2.5L13 13"/></svg></span>
+      <span data-nama>Wedding Photo Sorter</span>
+    </a>
+    <nav class="nav-links" aria-label="Menu">
+      <a href="#cara">Cara kerja</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#harga">Harga</a>
+      <a href="#unduh">Unduh</a>
+      <a href="#faq">Tanya jawab</a>
+    </nav>
+    <a href="#harga" class="btn btn-primary">Langganan</a>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <a href="#harga" class="promo-pill" id="heroPromo" hidden></a>
+      <p class="eyebrow">Untuk fotografer &amp; editor wedding</p>
+      <h1 style="margin-top:14px">Ribuan foto wedding, tersortir sendiri dalam hitungan menit.</h1>
+      <p class="lead">Seret folder foto mentah, klik <b>Mulai Sortir</b>. Foto mata merem &amp; blur disisihkan, foto mirip dipilih satu yang terbaik, sisanya tersusun rapi per alur cerita.</p>
+      <div class="hero-cta">
+        <a href="#harga" class="btn btn-primary">Lihat paket harga
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#cara" class="btn btn-ghost">Cara kerjanya</a>
+      </div>
+      <div class="trust">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f7a4f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Windows &amp; Mac</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f7a4f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Offline — foto tidak diunggah</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f7a4f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Bisa RAW (ARW, CR3, NEF…)</span>
+      </div>
+    </div>
+
+    <div class="mock" aria-label="Contoh hasil sortir">
+      <div class="mock-top"><i></i><i></i><i></i><b>Contoh hasil sortir</b></div>
+      <div class="mock-body">
+        <div class="mock-src">
+          <span>📁 <strong>Akad_Rina_Dimas</strong></span>
+          <span class="muted">560 foto RAW</span>
+        </div>
+        <div class="mock-arrow">disortir dalam ±45 detik</div>
+        <div class="folders" id="folders"></div>
+        <div class="mock-foot"><span>Tidak ada foto yang dihapus</span><b>✓ Selesai</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANGKA -->
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" style="color:#e7a88f">Hasil uji pada foto wedding asli</p>
+      <h2>Culling yang biasanya makan seharian, selesai sambil ngopi.</h2>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>±7 mnt</b><p class="muted">untuk 5.000 foto (GPU kelas menengah). Jalan ulang dengan pengaturan lain hanya ±2 detik.</p></div>
+      <div class="stat"><b>350 → 1</b><p class="muted">Dari 560 foto, ±350 jepretan mirip diringkas — tiap adegan disisakan 1 foto terbaik.</p></div>
+      <div class="stat"><b>7 / 7</b><p class="muted">kedipan asli tertangkap, tanpa salah membuang foto yang sengaja menunduk.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARA KERJA -->
+<section id="cara">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Cara kerja</p>
+      <h2>Tiga langkah. Tanpa belajar apa pun.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Pilih folder</h3><p class="muted">Seret folder foto mentah dari kartu memori atau hardisk ke aplikasi.</p></div>
+      <div class="step"><div class="num">2</div><h3>Klik Mulai Sortir</h3><p class="muted">AI memeriksa tiap wajah, ketajaman, dan kemiripan — semuanya di komputer Anda.</p></div>
+      <div class="step"><div class="num">3</div><h3>Buka folder hasil</h3><p class="muted">Foto sudah terkelompok. Folder asli tidak diubah (mode Salin), jadi aman.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FITUR -->
+<section id="fitur" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Fitur</p>
+      <h2>Dibuat dari kebiasaan editor wedding.</h2>
+    </div>
+    <div class="feats">
+      <div class="feat"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a8553a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6"/><path d="M4 15l-1.5 2M8.5 17.5 8 20M15.5 17.5l.5 2.5M20 15l1.5 2"/><path d="M2 12s3.5 5 10 5 10-5 10-5"/></svg></div>
+        <div><h3>Mata merem disisihkan</h3><p>Bisa membedakan kedipan asli dengan pengantin yang menunduk atau tersenyum lebar.</p></div></div>
+      <div class="feat"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a8553a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".35"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div><h3>Foto blur tertangkap</h3><p>Fokus meleset &amp; goyang terdeteksi, tapi bokeh dan kulit mulus hasil make-up tetap aman.</p></div></div>
+      <div class="feat"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a8553a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/><path d="m11 14 2 2 4-4"/></svg></div>
+        <div><h3>1 terbaik dari foto mirip</h3><p>Dari puluhan jepretan beruntun, dipilih yang matanya terbuka, paling tajam, dan semua wajah terlihat.</p></div></div>
+      <div class="feat"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a8553a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
+        <div><h3>Tersusun per alur cerita</h3><p>Pengantin dikenali otomatis, lalu foto dipisah Pose, Momen, dan Keluarga — per gaun bila ganti baju.</p>
+          <div class="tree">01_Pose_Pengantin/Berdua · Sendiri<br>02_Momen<br>03_Keluarga_dan_Tamu</div></div></div>
+      <div class="feat"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a8553a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <div><h3>100% offline &amp; privat</h3><p>Foto klien tidak pernah keluar dari komputer Anda. Tidak perlu internet saat menyortir.</p></div></div>
+      <div class="feat"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a8553a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/><path d="M9 13h6M9 17h4"/></svg></div>
+        <div><h3>RAW + JPEG + XMP ikut</h3><p>Pasangan RAW/JPEG dan file .xmp bernama sama ikut dipindah bersama. Laporan CSV bisa dibuka di Excel.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HARGA -->
+<section id="harga">
+  <div class="wrap">
+    <div class="sec-head center" style="text-align:center">
+      <p class="eyebrow">Harga</p>
+      <h2>Semua fitur, pilih lama langganannya.</h2>
+      <p>Makin lama makin hemat. Pengguna baru paket Bulanan dapat potongan <span data-promo>50%</span> untuk bulan pertama.</p>
+    </div>
+    <div class="plans" id="plans"></div>
+    <div class="pay-note">
+      Bisa bayar lewat
+      <div class="pay-chips" id="payChips"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARA BAYAR -->
+<section style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Cara berlangganan</p>
+      <h2>Dari bayar sampai aktif, semudah ini.</h2>
+    </div>
+    <div class="howpay">
+      <div class="hp"><small>Langkah 1</small><h3>Pasang aplikasi</h3><p>Unduh &amp; pasang. Saat dibuka, aplikasi menampilkan <b>Kode Perangkat</b> — salin kodenya.</p></div>
+      <div class="hp"><small>Langkah 2</small><h3>Pesan &amp; transfer</h3><p>Klik <b>Langganan</b>, isi data + Kode Perangkat, lalu transfer sesuai nominal.</p></div>
+      <div class="hp"><small>Langkah 3</small><h3>Kirim bukti</h3><p>Tekan tombol WhatsApp — pesan sudah terisi otomatis, tinggal lampirkan foto bukti.</p></div>
+      <div class="hp"><small>Langkah 4</small><h3>Tempel kode lisensi</h3><p>Kode lisensi dikirim lewat WhatsApp <span data-aktivasi></span>. Tempel di aplikasi → <b>Aktifkan</b>.</p></div>
+    </div>
+    <div class="dl-card" id="unduh" hidden>
+      <div class="dl-head">
+        <h3>Unduh aplikasi (gratis)</h3>
+        <p class="muted">Aplikasi baru bisa dipakai setelah diaktifkan dengan kode lisensi.</p>
+      </div>
+      <div class="dl-grid">
+        <a class="dl-opt" id="dlWin" hidden><b>Windows</b><span>Windows 10 / 11 · 358 MB</span></a>
+        <a class="dl-opt" id="dlMac" hidden><b>Mac (Apple M1–M4)</b><span>macOS 14 ke atas · 478 MB</span></a>
+        <a class="dl-opt" id="dlMacIntel" hidden><b>Mac (Intel)</b><span>macOS 13 ke atas · 530 MB</span></a>
+      </div>
+      <details class="dl-help">
+        <summary>Cara memasang &amp; mengatasi peringatan keamanan</summary>
+        <p><b>Windows:</b> buka <i>WeddingSorter-Windows-Setup.exe</i> → Lanjut → Pasang. Bila muncul layar biru <i>"Windows protected your PC"</i>, klik <b>More info</b> → <b>Run anyway</b>.</p>
+        <p><b>Mac:</b> buka file .dmg → seret <i>Wedding Photo Sorter</i> ke folder <i>Applications</i>. Saat pertama dibuka, <b>klik kanan ikon aplikasi → Open → Open</b>. Bila tetap diblokir: <i>System Settings → Privacy &amp; Security</i> → klik <b>Open Anyway</b>.</p>
+        <p><b>Tidak tahu Mac Anda jenis apa?</b> Klik logo Apple → <i>About This Mac</i>. Tertulis "Chip Apple M…" = pilih <b>Apple M1–M4</b>; tertulis "Processor Intel" = pilih <b>Intel</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head center" style="text-align:center"><p class="eyebrow">Tanya jawab</p><h2>Yang sering ditanyakan</h2></div>
+    <div class="faq">
+      <details><summary>Apakah foto saya diunggah ke internet?</summary><p>Tidak. Semua proses berjalan di komputer Anda. Foto klien tidak dikirim ke server mana pun.</p></details>
+      <details><summary>Apakah aplikasi menghapus foto?</summary><p>Tidak pernah. Foto merem, blur, dan duplikat hanya dipindah ke folder terpisah (<i>_BAD_…</i> dan <i>_Duplikat_Mirip</i>) supaya bisa Anda cek dulu. Mode bawaan adalah <b>Salin</b>, jadi folder asli tetap utuh.</p></details>
+      <details><summary>Komputer seperti apa yang dibutuhkan?</summary><p>Windows 10/11 64-bit atau macOS. Kartu grafis (GPU) membuat proses jauh lebih cepat — contoh: 560 foto RAW selesai ±45 detik dengan GTX 1650 — tapi tetap bisa jalan tanpa GPU, hanya lebih lama.</p></details>
+      <details><summary>Format foto apa saja yang didukung?</summary><p>JPEG, PNG, TIFF, WEBP, dan RAW: ARW (Sony), CR2/CR3 (Canon), NEF (Nikon), RAF (Fujifilm), DNG, ORF, RW2, dan lainnya.</p></details>
+      <details><summary>Berapa lama lisensi aktif setelah saya transfer?</summary><p>Setelah bukti transfer kami terima lewat WhatsApp, link unduh dan kode lisensi dikirim <span data-aktivasi></span>.</p></details>
+      <details><summary>Siapa yang dapat promo pengguna baru?</summary><p>Promo diskon <span data-promo>50%</span> berlaku sekali, untuk bulan pertama paket Bulanan bagi nomor WhatsApp yang belum pernah berlangganan. Bulan berikutnya berlaku harga normal <span data-harga></span>.</p></details>
+      <details><summary>Bagaimana kalau masa langganan habis?</summary><p>Anda akan diingatkan lewat WhatsApp sebelum masa aktif berakhir. Perpanjang dengan cara yang sama: pilih paket lalu transfer. Hasil sortir yang sudah jadi tetap milik Anda.</p></details>
+      <details><summary>Apa itu Kode Perangkat?</summary><p>Kode 16 huruf yang muncul di layar aktivasi saat aplikasi pertama dibuka. Kode lisensi dibuat khusus untuk kode ini, jadi hanya berlaku di komputer Anda.</p></details>
+      <details><summary>Bisa pindah ke komputer lain?</summary><p>Bisa. Kirim Kode Perangkat komputer baru lewat WhatsApp, kami buatkan kode lisensi baru dengan sisa masa aktif yang sama.</p></details>
+      <details><summary>Bisa minta faktur / invoice?</summary><p>Bisa. Sebutkan saat mengirim bukti transfer, invoice akan dikirim bersama kode lisensi.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:24px">
+  <div class="wrap">
+    <div class="final">
+      <h2>Habiskan waktu untuk mengedit, bukan memilah.</h2>
+      <p id="finalP">Mulai langganan hari ini. Bayar lewat transfer bank atau e-wallet, aktif di hari yang sama.</p>
+      <a href="#harga" class="btn" id="finalBtn">Mulai berlangganan</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="yr"></span> <span data-nama>Wedding Photo Sorter</span></span>
+    <span>Butuh bantuan? <a href="#" id="waFoot">Chat WhatsApp</a><span id="mailFoot"></span></span>
+  </div>
+</footer>
+
+<!-- tombol chat admin -->
+<a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="Chat admin lewat WhatsApp">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+  <span>Tanya admin</span>
+</a>
+
+<!-- tombol lanjutkan pesanan -->
+<div class="resume" id="resume" role="status">
+  <span>Pesanan <b id="resumeId"></b> menunggu pembayaran.</span>
+  <button id="resumeBtn">Lanjutkan</button>
+  <button class="rx" id="resumeX" aria-label="Tutup">✕</button>
+</div>
+
+<!-- ===== CHECKOUT ===== -->
+<div class="ovl" id="ovl" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="sheet">
+    <div class="sh-head">
+      <div class="sh-row"><h3 id="shTitle">Langganan</h3><button class="x" id="close" aria-label="Tutup">×</button></div>
+      <div class="prog" aria-hidden="true"><div id="p1">1. Data</div><div id="p2">2. Bayar</div><div id="p3">3. Konfirmasi</div></div>
+    </div>
+    <div class="sh-body">
+
+      <!-- langkah 1 -->
+      <form class="pane" id="s1" novalidate>
+        <div class="field" id="fPlan">
+          <label>Paket</label>
+          <div class="seg cols-3" id="planOpts"></div>
+        </div>
+        <div class="field" id="fJenis">
+          <label>Jenis pesanan</label>
+          <div class="seg cols-2">
+            <label class="opt"><input type="radio" name="jenis" value="baru" checked><span>Langganan pertama<small id="promoLbl"></small></span></label>
+            <label class="opt"><input type="radio" name="jenis" value="perpanjang"><span>Perpanjangan<small id="renewLbl"></small></span></label>
+          </div>
+          <small id="jenisNote" hidden>Promo pengguna baru hanya untuk paket Bulanan. Paket ini sudah memakai harga hemat.</small>
+        </div>
+        <div class="field" id="fNama">
+          <label for="nama">Nama lengkap / nama studio</label>
+          <input id="nama" autocomplete="name" placeholder="mis. Rina Photography">
+          <div class="err">Nama belum diisi.</div>
+        </div>
+        <div class="field" id="fWa">
+          <label for="wa">Nomor WhatsApp</label>
+          <input id="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xx xxxx xxxx">
+          <div class="err">Nomor WhatsApp belum benar (min. 10 angka).</div>
+          <small>Kode lisensi &amp; link unduh dikirim ke nomor ini.</small>
+        </div>
+        <div class="field" id="fEmail">
+          <label for="email">Email <span class="muted" style="font-weight:400">(opsional, untuk invoice)</span></label>
+          <input id="email" type="email" autocomplete="email" placeholder="nama@email.com">
+          <div class="err">Format email belum benar.</div>
+        </div>
+        <div class="field" id="fDev">
+          <label for="dev">Kode Perangkat <span class="muted" style="font-weight:400">(dari layar aktivasi aplikasi)</span></label>
+          <input id="dev" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em">
+          <div class="err">Kode Perangkat terdiri dari 16 huruf/angka, mis. ABCD-EFGH-JKLM-NPQR.</div>
+          <small id="devHint">Belum memasang aplikasi? Kosongkan saja — link unduh dikirim lewat WhatsApp, lalu Anda kirim kodenya.</small>
+        </div>
+        <div class="field">
+          <label>Komputer yang dipakai</label>
+          <div class="seg cols-2">
+            <label class="opt"><input type="radio" name="os" value="Windows" checked><span>Windows</span></label>
+            <label class="opt"><input type="radio" name="os" value="Mac"><span>Mac</span></label>
+          </div>
+        </div>
+        <div class="sum"><span id="sumNama">Paket</span><b id="sumHarga">Rp0</b></div>
+        <button class="btn btn-primary btn-block" type="submit">Lanjut ke pembayaran</button>
+      </form>
+
+      <!-- langkah 2 -->
+      <div class="pane" id="s2">
+        <div class="total-box">
+          <small>Transfer tepat sebesar</small>
+          <div class="amt"><span id="amt">Rp0</span><button class="copy" data-copy-amt>Salin</button></div>
+          <div class="hint" id="amtHint"></div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="on" data-tab="bank" role="tab">Transfer bank</button>
+          <button data-tab="ewallet" role="tab">E-wallet</button>
+        </div>
+        <div class="acc" id="accList"></div>
+        <div class="qris" id="qrisBox" hidden><p class="muted" style="font-size:14px;margin-bottom:8px">atau scan QRIS:</p><img id="qrisImg" alt="QRIS pembayaran"></div>
+        <div class="note">Nomor pesanan <span class="order-id" id="oid1"></span> · bayar sebelum <b id="deadline"></b></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-back>Kembali</button>
+          <button class="btn btn-primary" id="paid">Saya sudah transfer</button>
+        </div>
+      </div>
+
+      <!-- langkah 3 -->
+      <div class="pane" id="s3">
+        <div class="done-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2f7a4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h3 style="text-align:center;font-size:20px">Tinggal kirim bukti transfer</h3>
+        <p class="muted" style="text-align:center;margin-top:6px">Pesan WhatsApp sudah kami isikan. Anda cukup melampirkan foto/screenshot bukti transfer.</p>
+        <ul class="check-list">
+          <li><b class="n">1</b><span>Tekan tombol hijau di bawah — WhatsApp akan terbuka.</span></li>
+          <li><b class="n">2</b><span>Lampirkan foto bukti transfer, lalu kirim.</span></li>
+          <li><b class="n">3</b><span>Kode lisensi &amp; link unduh dikirim <span data-aktivasi></span>.</span></li>
+        </ul>
+        <a class="btn wa btn-block" id="waBtn" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+          Kirim bukti via WhatsApp</a>
+        <div class="note" id="recap"></div>
+        <button class="btn btn-ghost btn-block" data-back>Lihat lagi info rekening</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const T = window.TOKO;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const rp = n => "Rp" + n.toLocaleString("id-ID");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const store = {
+    get(){ try { return JSON.parse(localStorage.getItem("wps_order") || "null"); } catch(e){ return null; } },
+    set(v){ try { localStorage.setItem("wps_order", JSON.stringify(v)); } catch(e){} },
+    del(){ try { localStorage.removeItem("wps_order"); } catch(e){} }
+  };
+  const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f7a4f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  const hargaPromo = p => Math.round(p.harga * (100 - (p.promoPertama || 0)) / 100);
+  const normalOf = p => (T.paket[0].harga / (T.paket[0].bulan || 1)) * (p.bulan || 1);
+  const brandColor = {BCA:"#0b5aa6",BRI:"#00529c",Mandiri:"#0a3d78",BNI:"#f15a23",BSI:"#00a39d",DANA:"#118eea",GoPay:"#00a5cf",OVO:"#4c3494",ShopeePay:"#ee4d2d",LinkAja:"#e82529"};
+
+  // ---- isi teks umum ----
+  if (!T.siap) $("#demoBar").hidden = false;
+  $$("[data-nama]").forEach(e => e.textContent = T.namaProduk);
+  $$("[data-aktivasi]").forEach(e => e.textContent = T.waktuAktivasi);
+  $("#yr").textContent = new Date().getFullYear();
+  if (T.linkUnduhWindows || T.linkUnduhMac || T.linkUnduhMacIntel) {
+    $("#unduh").hidden = false;
+    [["#dlWin", T.linkUnduhWindows], ["#dlMac", T.linkUnduhMac], ["#dlMacIntel", T.linkUnduhMacIntel]]
+      .forEach(([id, url]) => { if (url) { $(id).href = url; $(id).hidden = false; } });
+    $("#devHint").textContent = "Belum memasang aplikasi? Unduh dulu di bagian Unduh aplikasi, atau kosongkan dan kirim kodenya nanti lewat WhatsApp.";
+  }
+  const P0 = T.paket[0];
+  $$("[data-promo]").forEach(e => e.textContent = (P0.promoPertama || 0) + "%");
+  $$("[data-harga]").forEach(e => e.textContent = rp(P0.harga) + " " + P0.periode);
+  if (P0.promoPertama) {
+    $("#finalP").textContent = "Bulan pertama cuma " + rp(hargaPromo(P0)) + " (hemat " + P0.promoPertama + "%), selanjutnya " + rp(P0.harga) + " " + P0.periode + ". Bayar lewat transfer bank atau e-wallet.";
+    $("#heroPromo").innerHTML = "🎉 Pengguna baru: bulan pertama <b>" + rp(hargaPromo(P0)) + "</b> <s>" + rp(P0.harga) + "</s>";
+    $("#heroPromo").hidden = false;
+  } else $$("#fJenis,[data-promo-only]").forEach(e => e.hidden = true);
+  const waLokal = "0" + T.whatsapp.replace(/^62/, "");
+  const waTampil = waLokal.replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3");
+  const waLink = "https://wa.me/" + T.whatsapp + "?text=" + encodeURIComponent("Halo admin " + T.namaProduk + ", saya mau tanya.");
+  $("#waFoot").href = waLink;
+  $("#waFoot").target = "_blank";
+  $("#waFoot").textContent = "WhatsApp " + waTampil;
+  $("#waFloat").href = waLink;
+  if (T.email) $("#mailFoot").innerHTML = ' · <a href="mailto:' + esc(T.email) + '">' + esc(T.email) + '</a>';
+  addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 8), {passive:true});
+
+  // ---- mock folder hasil ----
+  const folders = [
+    ["good","01_Pose_Pengantin",86],["good","02_Momen",74],["good","03_Keluarga_dan_Tamu",38],
+    ["dup","_Duplikat_Mirip",350],["bad","_BAD_Mata_Merem",12]
+  ];
+  $("#folders").innerHTML = folders.map(([k,n,c]) =>
+    `<div class="fold ${k}"><span>${k==="good"?"📂":k==="dup"?"🗂️":"⚠️"}</span><span>${n}</span><em>${c}</em><div class="bar"><span data-w="${Math.max(4,c/350*100)}"></span></div></div>`).join("");
+  requestAnimationFrame(() => setTimeout(() => $$(".fold .bar span").forEach(b => b.style.width = b.dataset.w + "%"), 250));
+
+  // ---- kartu harga ----
+  if (T.paket.length === 1) $("#plans").classList.add("single");
+  $("#plans").innerHTML = T.paket.map(p => `
+    <div class="plan${p.unggulan ? " hot" : ""}">
+      ${p.promoPertama ? `<span class="tag">Pengguna baru hemat ${p.promoPertama}%</span>` : p.hemat ? `<span class="tag alt">Hemat ${p.hemat}%</span>` : p.label ? `<span class="tag">${esc(p.label)}</span>` : ""}
+      <h3>${esc(p.nama)}</h3><p class="ket">${esc(p.ket || "")}</p>
+      ${p.promoPertama ? `
+      <div class="price promo"><s>${rp(p.harga)}</s><b>${rp(hargaPromo(p))}</b><span>bulan pertama</span></div>
+      <p class="after">Selanjutnya ${rp(p.harga)} ${esc(p.periode)}</p>` :
+      normalOf(p) > p.harga ? `
+      <div class="price promo"><s>${rp(normalOf(p))}</s><b>${rp(p.harga)}</b><span>${esc(p.periode)}</span></div>
+      <p class="after">Setara <b>${rp(Math.round(p.harga / p.bulan))}</b> / bulan · hemat ${rp(normalOf(p) - p.harga)}</p>` :
+      `<div class="price"><b>${rp(p.harga)}</b><span>${esc(p.periode)}</span></div>`}
+      <ul>${p.fitur.map(f => `<li>${check}<span>${esc(f)}</span></li>`).join("")}</ul>
+      <button class="btn ${p.unggulan ? "btn-primary" : "btn-ghost"} btn-block" data-buy="${esc(p.id)}">Pilih paket ${esc(p.nama)}</button>
+    </div>`).join("");
+  $("#payChips").innerHTML = [...T.bank, ...T.ewallet].map(a => `<span class="chip">${esc(a.nama)}</span>`).join("") + (T.qris ? '<span class="chip">QRIS</span>' : "");
+
+  // ---- checkout ----
+  let order = null, tab = "bank";
+  const ovl = $("#ovl");
+  $("#planOpts").innerHTML = T.paket.map(p =>
+    `<label class="opt"><input type="radio" name="plan" value="${esc(p.id)}"><span>${esc(p.nama)}<small>${rp(p.harga)}</small></span></label>`).join("");
+  const planOf = id => T.paket.find(p => p.id === id) || T.paket[0];
+  if (T.paket.length === 1) $("#fPlan").hidden = true;
+  const curPlan = () => planOf((document.querySelector('input[name=plan]:checked') || {}).value);
+  const isBaru = () => (document.querySelector('input[name=jenis]:checked') || {}).value === "baru";
+  const hargaFor = p => (isBaru() && p.promoPertama) ? hargaPromo(p) : p.harga;
+  function syncSum(){
+    const p = curPlan();
+    $("#promoLbl").textContent = p.promoPertama ? "Hemat " + p.promoPertama + "% bulan pertama" : "Belum pernah berlangganan";
+    $("#renewLbl").textContent = p.promoPertama ? rp(p.harga) + " " + p.periode : "Sudah pernah berlangganan";
+    $("#jenisNote").hidden = !!p.promoPertama || !T.paket.some(x => x.promoPertama);
+    const promo = isBaru() && p.promoPertama;
+    const coret = promo ? p.harga : (normalOf(p) > p.harga ? normalOf(p) : 0);
+    $("#sumNama").innerHTML = "Paket " + esc(p.nama) + (promo ? " · bulan pertama" : " " + esc(p.periode));
+    $("#sumHarga").innerHTML = (coret ? `<s class="muted" style="font-weight:500;margin-right:6px">${rp(coret)}</s>` : "") + rp(hargaFor(p));
+  }
+  $("#s1").addEventListener("change", syncSum);
+
+  function go(step){
+    [1,2,3].forEach(i => { $("#s"+i).classList.toggle("on", i===step); $("#p"+i).classList.toggle("on", i<=step); });
+    $("#shTitle").textContent = ["Data pemesan","Pembayaran","Konfirmasi"][step-1];
+    ovl.querySelector(".sheet").scrollTop = 0;
+    if (order) { order.step = step; store.set(order); }
+  }
+  let lastFocus = null;
+  function open(planId){
+    lastFocus = document.activeElement;
+    const saved = store.get();
+    if (!planId && saved) { order = saved; renderPay(); go(saved.step || 2); }
+    else {
+      order = null;
+      const r = document.querySelector(`input[name=plan][value="${planId}"]`) || document.querySelector("input[name=plan]");
+      r.checked = true; syncSum(); go(1);
+      setTimeout(() => $("#nama").focus(), 60);
+    }
+    ovl.classList.add("open"); document.body.style.overflow = "hidden";
+    $("#resume").classList.remove("show");
+  }
+  function close(){
+    ovl.classList.remove("open"); document.body.style.overflow = "";
+    showResume();
+    if (lastFocus) lastFocus.focus();
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-buy]"); if (b) open(b.dataset.buy);
+    if (e.target.closest("[data-back]")) go(order && order.step === 3 ? 2 : 1);
+  });
+  $("#close").onclick = close;
+  ovl.addEventListener("click", e => { if (e.target === ovl) close(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && ovl.classList.contains("open")) close(); });
+
+  function valid(){
+    let ok = true;
+    const set = (id, bad) => { $(id).classList.toggle("invalid", bad); if (bad) ok = false; };
+    set("#fNama", $("#nama").value.trim().length < 2);
+    set("#fWa", $("#wa").value.replace(/\D/g,"").length < 10);
+    const em = $("#email").value.trim();
+    set("#fEmail", em !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em));
+    const dv = $("#dev").value.replace(/[^a-z0-9]/gi,"");
+    set("#fDev", dv !== "" && dv.length !== 16);
+    if (!ok) { const f = $(".field.invalid input"); if (f) f.focus(); }
+    return ok;
+  }
+  $("#dev").addEventListener("blur", e => {
+    const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if (v.length === 16) e.target.value = v.match(/.{4}/g).join("-");
+  });
+  ["#nama","#wa","#email","#dev"].forEach(id => $(id).addEventListener("input", e => e.target.closest(".field").classList.remove("invalid")));
+
+  $("#s1").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!valid()) return;
+    const p = planOf(document.querySelector("input[name=plan]:checked").value);
+    const now = new Date();
+    const kode = T.pakaiKodeUnik ? Math.floor(Math.random()*899)+101 : 0;
+    const pad = n => String(n).padStart(2,"0");
+    order = {
+      id: "WPS-" + String(now.getFullYear()).slice(2) + pad(now.getMonth()+1) + pad(now.getDate()) + "-" + Math.random().toString(36).slice(2,6).toUpperCase(),
+      plan: p.id, nama: $("#nama").value.trim(), wa: $("#wa").value.trim(), email: $("#email").value.trim(),
+      os: document.querySelector("input[name=os]:checked").value,
+      dev: (v => v.length === 16 ? v.match(/.{4}/g).join("-") : "")($("#dev").value.toUpperCase().replace(/[^A-Z0-9]/g,"")),
+      jenis: isBaru() ? (p.promoPertama ? "Langganan pertama (promo " + p.promoPertama + "%)" : "Langganan pertama") : "Perpanjangan",
+      harga: hargaFor(p), kode, total: hargaFor(p) + kode,
+      batas: now.getTime() + T.batasBayarJam*3600e3, metode: null, step: 2
+    };
+    store.set(order); renderPay(); go(2);
+  });
+
+  function accounts(){ return tab === "bank" ? T.bank : T.ewallet; }
+  function renderPay(){
+    $("#amt").textContent = rp(order.total);
+    // tampilkan total dengan 3 digit terakhir disorot
+    if (order.kode) { const s = rp(order.total); $("#amt").innerHTML = esc(s.slice(0,-3)) + "<u>" + esc(s.slice(-3)) + "</u>"; }
+    $("#amtHint").textContent = order.kode
+      ? "Termasuk kode unik " + order.kode + " supaya transfer Anda cepat dikenali. Mohon transfer sampai 3 digit terakhir."
+      : "Mohon transfer sesuai nominal.";
+    $("#oid1").textContent = order.id;
+    $("#deadline").textContent = new Date(order.batas).toLocaleString("id-ID",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    if (order.metode) tab = [...T.bank].some(a => a.nama === order.metode) ? "bank" : "ewallet";
+    if (!T.ewallet.length) tab = "bank";
+    $$(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); b.hidden = (b.dataset.tab === "ewallet" ? !T.ewallet.length : !T.bank.length); });
+    renderAcc();
+    if (T.qris) { $("#qrisBox").hidden = tab !== "ewallet"; $("#qrisImg").src = T.qris; }
+  }
+  function renderAcc(){
+    const list = accounts();
+    if (!order.metode || !list.some(a => a.nama === order.metode)) order.metode = list[0] && list[0].nama;
+    $("#accList").innerHTML = list.map((a,i) => `
+      <label class="acct${a.nama===order.metode?" sel":""}">
+        <input type="radio" name="acct" value="${esc(a.nama)}" ${a.nama===order.metode?"checked":""}>
+        <span class="logo" style="background:${brandColor[a.nama]||"#1d1a16"}">${esc(({ShopeePay:"SPay",GoPay:"GoPay",LinkAja:"Link",Mandiri:"MDR"})[a.nama] || a.nama.slice(0,4).toUpperCase())}</span>
+        <span class="acct-info"><b>${esc(a.nama)}</b><span class="no">${esc(a.nomor)}</span>${a.atasNama ? `<small>a.n. ${esc(a.atasNama)}</small>` : ""}</span>
+        <button type="button" class="copy" data-copy="${esc(a.nomor.replace(/\s/g,""))}">Salin</button>
+      </label>`).join("");
+  }
+  $(".tabs").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    tab = b.dataset.tab; order.metode = null; renderPay(); store.set(order);
+  });
+  $("#accList").addEventListener("change", e => { order.metode = e.target.value; store.set(order); renderAcc(); });
+
+  function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
+  async function copyText(txt, btn){
+    try { await navigator.clipboard.writeText(txt); }
+    catch(e){ const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    if (btn){ btn.textContent = "Tersalin ✓"; btn.classList.add("done"); setTimeout(() => { btn.textContent = "Salin"; btn.classList.remove("done"); }, 1600); }
+    toast("Tersalin: " + txt);
+  }
+  document.addEventListener("click", e => {
+    const c = e.target.closest("[data-copy]"); if (c){ e.preventDefault(); copyText(c.dataset.copy, c); }
+    const a = e.target.closest("[data-copy-amt]"); if (a) copyText(String(order.total), a);
+  });
+
+  $("#paid").onclick = () => {
+    const p = planOf(order.plan);
+    const acc = [...T.bank, ...T.ewallet].find(a => a.nama === order.metode) || {};
+    const msg =
+`Halo, saya sudah transfer untuk langganan ${T.namaProduk}.
+
+No. pesanan: ${order.id}
+Paket: ${p.nama} (${p.bulan || 1} bulan) — ${order.jenis}
+Harga: ${rp(order.harga)}
+Total transfer: ${rp(order.total)}
+Ke: ${acc.nama || "-"} ${acc.nomor || ""}
+Nama: ${order.nama}
+WhatsApp: ${order.wa}${order.email ? "\nEmail: " + order.email : ""}
+Komputer: ${order.os}
+Kode Perangkat: ${order.dev || "(belum pasang aplikasi — mohon kirim link unduh)"}
+
+Bukti transfer saya lampirkan. Terima kasih!`;
+    $("#waBtn").href = "https://wa.me/" + T.whatsapp + "?text=" + encodeURIComponent(msg);
+    $("#recap").innerHTML = `Pesanan <span class="order-id">${esc(order.id)}</span> · ${esc(p.nama)} · <b>${rp(order.total)}</b> ke ${esc(acc.nama||"-")}`;
+    go(3);
+  };
+  $("#waBtn").addEventListener("click", () => { setTimeout(() => { store.del(); }, 500); });
+
+  // ---- pengingat pesanan yang belum selesai ----
+  function showResume(){
+    const o = store.get();
+    if (o && o.batas > Date.now()) { $("#resumeId").textContent = o.id; $("#resume").classList.add("show"); }
+    else { if (o) store.del(); $("#resume").classList.remove("show"); }
+  }
+  $("#resumeBtn").onclick = () => open();
+  $("#resumeX").onclick = () => { $("#resume").classList.remove("show"); };
+  showResume();
+})();
+</script>
+</body>
+</html>
