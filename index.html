@@ -340,7 +340,7 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
           <span>📁 <strong>Akad_Rina_Dimas</strong></span>
           <span class="muted">560 foto RAW</span>
         </div>
-        <div class="mock-arrow">disortir dalam ±45 detik</div>
+        <div class="mock-arrow">disortir otomatis</div>
         <div class="folders" id="folders"></div>
         <div class="mock-foot"><span>Tidak ada foto yang dihapus</span><b>✓ Selesai</b></div>
       </div>
@@ -356,8 +356,8 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
       <h2>Culling yang biasanya makan seharian, selesai sambil ngopi.</h2>
     </div>
     <div class="stats">
-      <div class="stat"><b>±7 mnt</b><p class="muted">untuk 5.000 foto (GPU kelas menengah). Jalan ulang dengan pengaturan lain hanya ±2 detik.</p></div>
-      <div class="stat"><b>350 → 1</b><p class="muted">Dari 560 foto, ±350 jepretan mirip diringkas — tiap adegan disisakan 1 foto terbaik.</p></div>
+      <div class="stat"><b>560 → 112</b><p class="muted">Dari satu acara wedding, 441 foto mirip, 6 merem, dan 1 blur dipisahkan otomatis.</p></div>
+      <div class="stat"><b>24 → 1</b><p class="muted">24 pose berurutan yang nyaris sama diringkas, disisakan 1 foto terbaik.</p></div>
       <div class="stat"><b>7 / 7</b><p class="muted">kedipan asli tertangkap, tanpa salah membuang foto yang sengaja menunduk.</p></div>
     </div>
   </div>
@@ -495,7 +495,7 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
       <details data-coba hidden><summary>Apa yang terjadi setelah masa coba gratis habis?</summary><p>Aplikasi terkunci sampai Anda berlangganan, dan tidak ada tagihan otomatis. Hasil sortir yang sudah jadi tetap milik Anda. Promo pengguna baru tetap berlaku setelah mencoba.</p></details>
       <details><summary>Apakah foto saya diunggah ke internet?</summary><p>Tidak. Semua proses berjalan di komputer Anda. Foto klien tidak dikirim ke server mana pun.</p></details>
       <details><summary>Apakah aplikasi menghapus foto?</summary><p>Tidak pernah. Foto merem, blur, dan duplikat hanya dipindah ke folder terpisah (<i>_BAD_…</i> dan <i>_Duplikat_Mirip</i>) supaya bisa Anda cek dulu. Mode bawaan adalah <b>Salin</b>, jadi folder asli tetap utuh.</p></details>
-      <details><summary>Komputer seperti apa yang dibutuhkan?</summary><p>Windows 10/11 64-bit atau macOS. Kartu grafis (GPU) membuat proses jauh lebih cepat — contoh: 560 foto RAW selesai ±45 detik dengan GTX 1650 — tapi tetap bisa jalan tanpa GPU, hanya lebih lama.</p></details>
+      <details><summary>Komputer seperti apa yang dibutuhkan?</summary><p>Windows 10/11 64-bit atau macOS. Kartu grafis (GPU) membuat proses jauh lebih cepat, tapi tetap bisa jalan tanpa GPU, hanya lebih lama.</p></details>
       <details><summary>Format foto apa saja yang didukung?</summary><p>JPEG, PNG, TIFF, WEBP, dan RAW: ARW (Sony), CR2/CR3 (Canon), NEF (Nikon), RAF (Fujifilm), DNG, ORF, RW2, dan lainnya.</p></details>
       <details><summary>Berapa lama lisensi aktif setelah saya transfer?</summary><p>Setelah bukti transfer kami terima lewat WhatsApp, link unduh dan kode lisensi dikirim <span data-aktivasi></span>.</p></details>
       <details><summary>Siapa yang dapat promo pengguna baru?</summary><p>Promo diskon <span data-promo>50%</span> berlaku sekali, untuk bulan pertama paket Bulanan bagi nomor WhatsApp yang belum pernah berlangganan. Bulan berikutnya berlaku harga normal <span data-harga></span>.</p></details>
@@ -690,11 +690,11 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
 
   // ---- mock folder hasil ----
   const folders = [
-    ["good","01_Pose_Pengantin",86],["good","02_Momen",74],["good","03_Keluarga_dan_Tamu",38],
-    ["dup","_Duplikat_Mirip",350],["bad","_BAD_Mata_Merem",12]
+    ["good","01_Pose_Pengantin",16],["good","02_Momen",52],["good","03_Keluarga_dan_Tamu",44],
+    ["dup","_Duplikat_Mirip",441],["bad","_BAD_Mata_Merem",6],["bad","_BAD_Blur",1]
   ];
   $("#folders").innerHTML = folders.map(([k,n,c]) =>
-    `<div class="fold ${k}"><span>${k==="good"?"📂":k==="dup"?"🗂️":"⚠️"}</span><span>${n}</span><em>${c}</em><div class="bar"><span data-w="${Math.max(4,c/350*100)}"></span></div></div>`).join("");
+    `<div class="fold ${k}"><span>${k==="good"?"📂":k==="dup"?"🗂️":"⚠️"}</span><span>${n}</span><em>${c}</em><div class="bar"><span data-w="${Math.max(2,c/441*100)}"></span></div></div>`).join("");
   requestAnimationFrame(() => setTimeout(() => $$(".fold .bar span").forEach(b => b.style.width = b.dataset.w + "%"), 250));
 
   // ---- kartu harga ----
