@@ -30,6 +30,10 @@ window.TOKO = {
   // Tambahkan 3 digit kode unik ke nominal supaya transfer mudah dikenali
   pakaiKodeUnik: true,
 
+  // Coba gratis: lama dalam hari. Isi 0 untuk menyembunyikan tawaran coba gratis di halaman.
+  // (Lama lisensinya diatur di tools/lisensi_admin.py, TRIAL_DAYS. Samakan keduanya.)
+  cobaGratisHari: 7,
+
   // ---------- PAKET LANGGANAN ----------
   // Paket pertama = harga dasar per bulan (dipakai menghitung harga coret paket lain).
   // promoPertama = diskon (%) bulan pertama untuk pengguna baru. Isi 0 untuk mematikan promo.

@@ -18,6 +18,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 img{max-width:100%}
@@ -120,6 +121,16 @@ section{padding:88px 0}
 .feat p{color:var(--ink-2);font-size:15px}
 .tree{margin-top:12px;font:13px/1.7 ui-monospace,Consolas,monospace;color:var(--ink-2);background:var(--soft);padding:10px 14px;border-radius:10px}
 @media (max-width:860px){.feats{grid-template-columns:1fr}}
+
+/* coba gratis */
+#coba{scroll-margin-top:92px}
+.nav .btn{white-space:nowrap;flex:none}
+.try{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:44px;box-shadow:var(--shadow)}
+.try h2{margin:10px 0 14px}
+.try .check-list{margin-bottom:0}
+.try form{background:var(--bg);border-radius:20px;padding:26px}
+.try form .muted{font-size:13px;text-align:center;margin-top:12px}
+@media (max-width:900px){.try{grid-template-columns:1fr;gap:28px;padding:28px 20px}.try form{padding:20px 16px}}
 
 /* harga */
 #harga{background:linear-gradient(var(--bg),var(--soft))}
@@ -285,7 +296,8 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
       <a href="#unduh">Unduh</a>
       <a href="#faq">Tanya jawab</a>
     </nav>
-    <a href="#harga" class="btn btn-primary">Langganan</a>
+    <a href="#coba" class="btn btn-primary" data-coba hidden>Coba gratis</a>
+    <a href="#harga" class="btn btn-primary" data-tanpa-coba>Langganan</a>
   </div>
 </header>
 
@@ -299,9 +311,11 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
       <h1 style="margin-top:14px">Ribuan foto wedding, tersortir sendiri dalam hitungan menit.</h1>
       <p class="lead">Seret folder foto mentah, klik <b>Mulai Sortir</b>. Foto mata merem &amp; blur disisihkan, foto mirip dipilih satu yang terbaik, sisanya tersusun rapi per alur cerita.</p>
       <div class="hero-cta">
-        <a href="#harga" class="btn btn-primary">Lihat paket harga
+        <a href="#coba" class="btn btn-primary" data-coba hidden><span>Coba gratis <span data-hari>7</span> hari</span></a>
+        <a href="#harga" class="btn btn-ghost" data-coba hidden>Lihat harga</a>
+        <a href="#harga" class="btn btn-primary" data-tanpa-coba>Lihat paket harga
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a href="#cara" class="btn btn-ghost">Cara kerjanya</a>
+        <a href="#cara" class="btn btn-ghost" data-tanpa-coba>Cara kerjanya</a>
       </div>
       <div class="trust">
         <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f7a4f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Windows &amp; Mac</span>
@@ -380,6 +394,38 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
   </div>
 </section>
 
+<!-- COBA GRATIS -->
+<section id="coba" style="padding-top:0" data-coba hidden>
+  <div class="wrap">
+    <div class="try">
+      <div>
+        <p class="eyebrow">Coba gratis <span data-hari>7</span> hari</p>
+        <h2>Buktikan dulu di foto Anda sendiri.</h2>
+        <p class="muted">Semua fitur terbuka, jumlah foto tanpa batas, dan tidak perlu bayar apa pun di awal.</p>
+        <ul class="check-list">
+          <li><b class="n">1</b><span><a href="#unduh">Unduh &amp; pasang aplikasinya</a> di Windows atau Mac.</span></li>
+          <li><b class="n">2</b><span>Buka aplikasi, lalu salin <b>Kode Perangkat</b> yang muncul.</span></li>
+          <li><b class="n">3</b><span>Isi formulir ini. Kode coba gratis dikirim lewat WhatsApp <span data-aktivasi></span>.</span></li>
+        </ul>
+      </div>
+      <form id="fCoba" novalidate>
+        <div class="field">
+          <label for="cNama">Nama / nama studio</label>
+          <input id="cNama" autocomplete="name" placeholder="mis. Rina Photography">
+          <div class="err">Nama belum diisi.</div>
+        </div>
+        <div class="field">
+          <label for="cDev">Kode Perangkat</label>
+          <input id="cDev" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em">
+          <div class="err">Kode Perangkat terdiri dari 16 huruf/angka, mis. ABCD-EFGH-JKLM-NPQR.</div>
+        </div>
+        <button class="btn wa btn-block" type="submit">Minta kode lewat WhatsApp</button>
+        <p class="muted">Satu kali per komputer dan nomor WhatsApp. Tidak otomatis jadi langganan.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
 <!-- HARGA -->
 <section id="harga">
   <div class="wrap">
@@ -412,7 +458,7 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
     <div class="dl-card" id="unduh" hidden>
       <div class="dl-head">
         <h3>Unduh aplikasi (gratis)</h3>
-        <p class="muted">Aplikasi baru bisa dipakai setelah diaktifkan dengan kode lisensi.</p>
+        <p class="muted">Aplikasi baru bisa dipakai setelah diaktifkan dengan kode lisensi<span data-coba hidden> atau <a href="#coba">kode coba gratis</a></span>.</p>
       </div>
       <div class="dl-grid">
         <a class="dl-opt" id="dlWin" hidden><b>Windows</b><span>Windows 10 / 11 · 358 MB</span></a>
@@ -434,6 +480,7 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
   <div class="wrap">
     <div class="sec-head center" style="text-align:center"><p class="eyebrow">Tanya jawab</p><h2>Yang sering ditanyakan</h2></div>
     <div class="faq">
+      <details data-coba hidden><summary>Apa yang terjadi setelah masa coba gratis habis?</summary><p>Aplikasi terkunci sampai Anda berlangganan, dan tidak ada tagihan otomatis. Hasil sortir yang sudah jadi tetap milik Anda. Promo pengguna baru tetap berlaku setelah mencoba.</p></details>
       <details><summary>Apakah foto saya diunggah ke internet?</summary><p>Tidak. Semua proses berjalan di komputer Anda. Foto klien tidak dikirim ke server mana pun.</p></details>
       <details><summary>Apakah aplikasi menghapus foto?</summary><p>Tidak pernah. Foto merem, blur, dan duplikat hanya dipindah ke folder terpisah (<i>_BAD_…</i> dan <i>_Duplikat_Mirip</i>) supaya bisa Anda cek dulu. Mode bawaan adalah <b>Salin</b>, jadi folder asli tetap utuh.</p></details>
       <details><summary>Komputer seperti apa yang dibutuhkan?</summary><p>Windows 10/11 64-bit atau macOS. Kartu grafis (GPU) membuat proses jauh lebih cepat — contoh: 560 foto RAW selesai ±45 detik dengan GTX 1650 — tapi tetap bisa jalan tanpa GPU, hanya lebih lama.</p></details>
@@ -606,6 +653,11 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
       .forEach(([id, url]) => { if (url) { $(id).href = url; $(id).hidden = false; } });
     $("#devHint").textContent = "Belum memasang aplikasi? Unduh dulu di bagian Unduh aplikasi, atau kosongkan dan kirim kodenya nanti lewat WhatsApp.";
   }
+  if (T.cobaGratisHari > 0) {
+    $$("[data-hari]").forEach(e => e.textContent = T.cobaGratisHari);
+    $$("[data-coba]").forEach(e => e.hidden = false);
+    $$("[data-tanpa-coba]").forEach(e => e.hidden = true);
+  }
   const P0 = T.paket[0];
   $$("[data-promo]").forEach(e => e.textContent = (P0.promoPertama || 0) + "%");
   $$("[data-harga]").forEach(e => e.textContent = rp(P0.harga) + " " + P0.periode);
@@ -715,14 +767,32 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
     set("#fEmail", em !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em));
     const dv = $("#dev").value.replace(/[^a-z0-9]/gi,"");
     set("#fDev", dv !== "" && dv.length !== 16);
-    if (!ok) { const f = $(".field.invalid input"); if (f) f.focus(); }
+    if (!ok) { const f = $("#s1 .field.invalid input"); if (f) f.focus(); }
     return ok;
   }
-  $("#dev").addEventListener("blur", e => {
+  ["#dev","#cDev"].forEach(id => $(id).addEventListener("blur", e => {
     const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
     if (v.length === 16) e.target.value = v.match(/.{4}/g).join("-");
+  }));
+  ["#nama","#wa","#email","#dev","#cNama","#cDev"].forEach(id => $(id).addEventListener("input", e => e.target.closest(".field").classList.remove("invalid")));
+
+  // ---- coba gratis ----
+  $("#fCoba").addEventListener("submit", e => {
+    e.preventDefault();
+    const nama = $("#cNama").value.trim(), dv = $("#cDev").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+    $("#cNama").closest(".field").classList.toggle("invalid", nama.length < 2);
+    $("#cDev").closest(".field").classList.toggle("invalid", dv.length !== 16);
+    const bad = $("#fCoba .field.invalid input");
+    if (bad) { bad.focus(); return; }
+    const url = "https://wa.me/" + T.whatsapp + "?text=" + encodeURIComponent(
+`Halo, saya mau coba gratis ${T.cobaGratisHari} hari ${T.namaProduk}.
+
+Nama: ${nama}
+Kode Perangkat: ${dv.match(/.{4}/g).join("-")}
+
+Terima kasih!`);
+    if (!window.open(url, "_blank")) location.href = url;
   });
-  ["#nama","#wa","#email","#dev"].forEach(id => $(id).addEventListener("input", e => e.target.closest(".field").classList.remove("invalid")));
 
   $("#s1").addEventListener("submit", e => {
     e.preventDefault();
