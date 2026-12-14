@@ -32,7 +32,7 @@ window.TOKO = {
 
   // Coba gratis: lama dalam hari. Isi 0 untuk menyembunyikan tawaran coba gratis di halaman.
   // (Lama lisensinya diatur di tools/lisensi_admin.py, TRIAL_DAYS. Samakan keduanya.)
-  cobaGratisHari: 7,
+  cobaGratisHari: 3,
 
   // ---------- PAKET LANGGANAN ----------
   // Paket pertama = harga dasar per bulan (dipakai menghitung harga coret paket lain).
