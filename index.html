@@ -196,10 +196,15 @@ section{padding:88px 0}
 .dl-opt b{font-size:16px}
 .dl-opt b:before{content:"⬇ ";color:var(--accent)}
 .dl-opt span{font-size:13px;color:var(--ink-2)}
+.dl-guide{display:grid;grid-template-columns:260px 1fr;gap:32px;align-items:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.dl-guide video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:var(--ink);box-shadow:0 14px 36px rgba(29,26,22,.16)}
+.dl-guide ol{margin:12px 0 0;padding-left:20px;color:var(--ink-2);font-size:15px;display:grid;gap:6px}
+@media (max-width:760px){.dl-guide{grid-template-columns:1fr;gap:20px}.dl-guide-vid{max-width:300px;width:100%;margin:0 auto}}
 .dl-help{margin-top:16px;border:0;background:var(--soft);padding:0 18px}
 .dl-help summary{font-size:15px;padding:14px 0}
 .dl-help p{padding:0 0 12px;font-size:14px}
 @media (max-width:760px){.dl-grid{grid-template-columns:1fr}}
+#unduh{scroll-margin-top:90px}
 /* faq */
 .faq{max-width:760px;margin:0 auto;display:grid;gap:10px}
 details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 22px}
@@ -485,7 +490,7 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
 </section>
 
 <!-- CARA BAYAR -->
-<section style="padding-top:24px">
+<section style="padding-top:24px" id="langganan">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Cara berlangganan</p>
@@ -507,12 +512,20 @@ footer{padding:40px 0 56px;color:var(--ink-3);font-size:14px}
         <a class="dl-opt" id="dlMac" hidden><b>Mac (Apple M1–M4)</b><span>macOS 14 ke atas · 478 MB</span></a>
         <a class="dl-opt" id="dlMacIntel" hidden><b>Mac (Intel)</b><span>macOS 13 ke atas · 530 MB</span></a>
       </div>
-      <details class="dl-help">
-        <summary>Cara memasang &amp; mengatasi peringatan keamanan</summary>
-        <p><b>Windows:</b> buka <i>WeddingSorter-Windows-Setup.exe</i> → Lanjut → Pasang. Bila muncul layar biru <i>"Windows protected your PC"</i>, klik <b>More info</b> → <b>Run anyway</b>.</p>
-        <p><b>Mac:</b> buka file .dmg → seret <i>Wedding Photo Sorter</i> ke folder <i>Applications</i>. Saat pertama dibuka, <b>klik kanan ikon aplikasi → Open → Open</b>. Bila tetap diblokir: <i>System Settings → Privacy &amp; Security</i> → klik <b>Open Anyway</b>.</p>
-        <p><b>Tidak tahu Mac Anda jenis apa?</b> Klik logo Apple → <i>About This Mac</i>. Tertulis "Chip Apple M…" = pilih <b>Apple M1–M4</b>; tertulis "Processor Intel" = pilih <b>Intel</b>.</p>
-      </details>
+      <div class="dl-guide">
+        <div class="dl-guide-vid"><video id="panduanVid" controls playsinline preload="none" poster="panduan-poster.jpg" aria-label="Video panduan memasang aplikasi, 1 menit 26 detik"><source src="panduan.mp4" type="video/mp4"></video></div>
+        <div>
+          <h3>Tonton cara pasangnya (1:26)</h3>
+          <ol><li>Pesan paket dan transfer</li><li>Kirim bukti lewat WhatsApp</li><li>Unduh dan pasang aplikasi</li><li>Kirim Kode Perangkat ke admin</li><li>Tempel kode lisensi, lalu Aktifkan</li></ol>
+          <p class="muted" style="font-size:14px;margin-top:14px">Langkah pasang di video memakai Windows. Untuk Mac, buka panduan tertulis di bawah ini.</p>
+          <details class="dl-help">
+            <summary>Cara memasang &amp; mengatasi peringatan keamanan</summary>
+            <p><b>Windows:</b> buka <i>WeddingSorter-Windows-Setup.exe</i> → Lanjut → Pasang. Bila muncul layar biru <i>"Windows protected your PC"</i>, klik <b>More info</b> → <b>Run anyway</b>.</p>
+            <p><b>Mac:</b> buka file .dmg → seret <i>Wedding Photo Sorter</i> ke folder <i>Applications</i>. Saat pertama dibuka, <b>klik kanan ikon aplikasi → Open → Open</b>. Bila tetap diblokir: <i>System Settings → Privacy &amp; Security</i> → klik <b>Open Anyway</b>.</p>
+            <p><b>Tidak tahu Mac Anda jenis apa?</b> Klik logo Apple → <i>About This Mac</i>. Tertulis "Chip Apple M…" = pilih <b>Apple M1–M4</b>; tertulis "Processor Intel" = pilih <b>Intel</b>.</p>
+          </details>
+        </div>
+      </div>
     </div>
   </div>
 </section>
