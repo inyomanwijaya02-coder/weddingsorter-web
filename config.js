@@ -18,6 +18,13 @@ window.TOKO = {
   linkUnduhMac: "https://github.com/inyomanwijaya02-coder/weddingsorter-web/releases/latest/download/WeddingSorter-Mac-AppleSilicon.dmg",
   linkUnduhMacIntel: "https://github.com/inyomanwijaya02-coder/weddingsorter-web/releases/latest/download/WeddingSorter-Mac-Intel.dmg",
 
+  // Sidik jari (SHA-256) file installer resmi. Perbarui setiap kali installer diganti.
+  sha256: [
+    { file: "WeddingSorter-Windows-Setup.exe", kode: "b3995a942c566cad399f1f20a0b6a6ecb4bb4a2e1d26beef575d818bc37c8f50" },
+    { file: "WeddingSorter-Mac-AppleSilicon.dmg", kode: "1ab76e1586fe5840c159bb029251c26b59988a88c59dc77c8f0e8f56f6d376c3" },
+    { file: "WeddingSorter-Mac-Intel.dmg", kode: "0ae0036a4b325f0338095e8dca9c595a9b6a566ed001b1db16dcada92107fa3f" }
+  ],
+
   // Email kontak (boleh dikosongkan: "")
   email: "",
 
