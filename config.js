@@ -22,7 +22,7 @@ window.TOKO = {
   sha256: [
     { file: "WeddingSorter-Windows-Setup.exe", kode: "b3995a942c566cad399f1f20a0b6a6ecb4bb4a2e1d26beef575d818bc37c8f50" },
     { file: "WeddingSorter-Mac-AppleSilicon.dmg", kode: "1ab76e1586fe5840c159bb029251c26b59988a88c59dc77c8f0e8f56f6d376c3" },
-    { file: "WeddingSorter-Mac-Intel.dmg", kode: "0ae0036a4b325f0338095e8dca9c595a9b6a566ed001b1db16dcada92107fa3f" }
+    { file: "WeddingSorter-Mac-Intel.dmg", kode: "c94133d2b9498944b198a814277534d1eb03dd06b3ce57efc366b35f9a40bf88" }
   ],
 
   // Email kontak (boleh dikosongkan: "")
