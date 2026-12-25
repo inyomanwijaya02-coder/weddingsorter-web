@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1d1a16">
+<title>Pembuat Kode Lisensi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikon.png">
+<link rel="apple-touch-icon" href="ikon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#faf7f2;color:#1d1a16;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;max-width:520px;margin:0 auto;padding:16px 0}
+h1{font-size:19px}h2{font-size:18px;margin-bottom:6px}
+.card{background:#fff;border:1px solid #e6ddd0;border-radius:18px;padding:18px;margin-bottom:14px}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,textarea,select{width:100%;font:inherit;padding:12px 14px;border:1px solid #d8cfc2;border-radius:12px;background:#fff;color:inherit;min-height:48px}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid #a8553a;outline-offset:1px}
+#dev{font-family:ui-monospace,Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
+button{font:inherit;font-weight:600;min-height:48px;padding:12px 16px;border-radius:12px;border:1px solid #d8cfc2;background:#fff;color:inherit;cursor:pointer}
+.p{background:#a8553a;border-color:#a8553a;color:#fff;width:100%;margin-top:16px}
+.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff;width:100%}
+.row{display:flex;gap:10px;margin-top:10px}.row>*{flex:1}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg input{position:absolute;opacity:0;width:0;min-height:0}
+.seg label{position:relative;text-align:center;border:1px solid #d8cfc2;border-radius:12px;padding:12px 4px;font-size:14px;font-weight:600;cursor:pointer}
+.seg input:checked+span{color:#a8553a}.seg label:has(input:checked){border-color:#a8553a;background:#f8e9e3}
+.seg label:has(input:focus-visible){outline:2px solid #a8553a}
+.m{color:#6f655a;font-size:14px}
+.msg{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:12px;background:#f3ece1}
+.msg.bad{background:#fbe4e0;color:#8f2a1c}.msg.ok{background:#e2f1e7;color:#1c6338}
+.item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #eee6da;border-radius:0;padding:12px 0;font-weight:400;background:none}
+.item b{display:block}.item .r{text-align:right;white-space:nowrap;font-size:14px}
+.red{color:#b23a3a;font-weight:600}
+details summary{cursor:pointer;font-weight:600;padding:6px 0;min-height:36px}
+.small{min-height:40px;padding:8px 14px;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Pembuat Kode Lisensi</h1><button class="small" id="kunci" hidden>Kunci</button></header>
+<main>
+  <section class="card" id="vSetup" hidden>
+    <h2>Sambungkan HP ini</h2>
+    <p class="m">Di komputer, buka <b>Pembuat-Lisensi</b>, klik <b>Pakai di HP</b>, lalu arahkan kamera HP ke QR yang muncul.</p>
+    <details style="margin-top:12px"><summary>QR tidak bisa dipindai?</summary>
+      <label class="f" for="kode">Tempel kode sambungan</label><textarea id="kode" rows="3" autocomplete="off" spellcheck="false"></textarea>
+      <button class="p" id="bKode">Lanjut</button></details>
+    <div class="msg bad" id="mSetup" role="alert" hidden></div>
+  </section>
+
+  <form class="card" id="vBuka" hidden>
+    <h2 id="tBuka">Buka kunci</h2>
+    <p class="m" id="kBuka"></p>
+    <label class="f" for="sandi">Kata sandi</label>
+    <input id="sandi" type="password" autocomplete="current-password">
+    <button class="p" id="bBuka">Buka</button>
+    <div class="msg bad" id="mBuka" role="alert" hidden></div>
+    <button type="button" class="small" id="bLepas" style="margin-top:14px">Putuskan HP ini</button>
+  </form>
+
+  <div id="vUtama" hidden>
+    <form class="card" id="fBuat">
+      <h2>Buat kode baru</h2>
+      <label class="f" for="pesan">Pesan pembeli <span class="m">(opsional, terisi otomatis)</span></label>
+      <textarea id="pesan" rows="3" placeholder="Tempel pesan WhatsApp dari pembeli di sini"></textarea>
+      <div class="msg" id="mPesan" role="status" hidden></div>
+      <label class="f" for="nama">Nama</label><input id="nama" autocomplete="off">
+      <label class="f" for="wa">WhatsApp</label><input id="wa" inputmode="tel" autocomplete="off" placeholder="08xx">
+      <label class="f" for="dev">Kode Perangkat</label><input id="dev" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+      <label class="f">Jenis</label>
+      <div class="seg" role="radiogroup" aria-label="Jenis">
+        <label><input type="radio" name="jenis" value="coba"><span>Coba 3 hari</span></label>
+        <label><input type="radio" name="jenis" value="baru" checked><span>Pertama</span></label>
+        <label><input type="radio" name="jenis" value="perpanjang"><span>Perpanjang</span></label>
+      </div>
+      <div id="fBulan"><label class="f" for="bulan">Lama</label>
+      <select id="bulan"><option value="1">1 bulan</option><option value="2">2 bulan</option><option value="3">3 bulan</option><option value="6">6 bulan</option><option value="12">12 bulan</option></select></div>
+      <div class="msg" id="info" role="status" hidden></div>
+      <button class="p">Buat kode lisensi</button>
+      <div class="msg bad" id="mBuat" role="alert" hidden></div>
+    </form>
+
+    <section class="card" id="vHasil" hidden>
+      <h2 id="tHasil"></h2>
+      <textarea id="hasil" rows="9" readonly aria-label="Pesan untuk pembeli"></textarea>
+      <div class="row"><a id="bWa" target="_blank" rel="noopener" style="flex:2"><button type="button" class="wa" tabindex="-1">Kirim lewat WhatsApp</button></a><button type="button" id="bSalin">Salin</button></div>
+    </section>
+
+    <section class="card"><h2>Pelanggan</h2><p class="m">Ketuk nama untuk memperpanjang.</p><div id="daftar"></div></section>
+
+    <section class="card"><details><summary>Samakan data dengan komputer <span id="nBaru" class="red"></span></summary>
+      <p class="m">HP dan komputer punya daftar pelanggan sendiri. Samakan sesekali supaya promo, masa coba, dan perpanjangan terhitung benar.</p>
+      <button class="p" id="bKirim" type="button">Salin data HP untuk komputer</button>
+      <p class="m" style="margin-top:8px">Kirim ke chat WhatsApp Anda sendiri, lalu di komputer: <b>Pakai di HP → Terima dari HP</b>.</p>
+      <label class="f" for="terima">Data dari komputer</label><textarea id="terima" rows="3"></textarea>
+      <button class="p" id="bTerima" type="button">Masukkan ke HP</button>
+      <div class="msg" id="mSync" role="status" hidden></div></details></section>
+  </div>
+</main>
+<script src="app.js?v=1"></script>
+</body>
+</html>
